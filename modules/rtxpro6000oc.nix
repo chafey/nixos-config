@@ -15,6 +15,7 @@
         #mem_clock_offsets."0" = 0;
         power_cap = 300.0; # Must be a float within 250.0 - 325.0
       };
+      # RTX Pro 6000 MaxQ
       profiles.Overclocked.gpus."10DE:2BB4-10DE:204C-0000:c1:00.0" =
       {
         power_mizer_mode = "PreferMaximumPerformance";
