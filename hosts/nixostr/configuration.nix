@@ -9,7 +9,6 @@ in
     ../../modules/efi.nix
     ../../modules/locale.nix
     ../../modules/networking.nix
-    ../../modules/firewall.nix
     ../../modules/openssh.nix
     ../../modules/nvme.nix
     ../../modules/base-packages.nix
@@ -18,9 +17,12 @@ in
     ../../modules/nvidia.nix
     ../../modules/rtxpro6000oc.nix
     ../../modules/openwebui.nix
-    ../../modules/cloudflared.nix
     ../../modules/basalt.nix
+    #../../modules/cloudflared.nix
   ];
+
+  # disable firewall
+  networking.firewall.enable = false;
 
   # set hostname
   networking.hostName = "nixostr";

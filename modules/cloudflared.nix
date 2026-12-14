@@ -7,7 +7,7 @@
 
   # Systemd service for remote-managed Cloudflare Tunnel
   systemd.services.cloudflare-llm-tunnel = {
-    enable = false;
+    enable = true;
     description = "Cloudflare Tunnel for Local LLM";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];

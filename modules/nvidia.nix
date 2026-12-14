@@ -9,5 +9,5 @@
   # nvidia
   hardware.graphics.enable = true;
   services.xserver.videoDrivers = ["nvidia"];
-  hardware.nvidia.open = true;# modules/nvidia.nix
+  hardware.nvidia.open = true;
 }

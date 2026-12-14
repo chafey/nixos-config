@@ -18,8 +18,7 @@
         email = "chafey@gmail.com";
       };
       init.defaultBranch = "main";
-      safe.directory = "/etc/nixos";
+      pull.rebase = "true";
     };
   };
-
 }

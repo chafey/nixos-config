@@ -1,11 +1,6 @@
 # modules/openwebui.nix
 { pkgs, ... }: {
 
-
-  environment.systemPackages = with pkgs; [
-    open-webui
-  ];
-
   services.open-webui = {
     enable = true;
     port = 8080;
