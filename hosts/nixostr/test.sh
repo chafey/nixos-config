@@ -1,0 +1,1 @@
+sudo nixos-rebuild -I nixos-config=./configuration.nix test
