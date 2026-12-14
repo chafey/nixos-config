@@ -15,9 +15,24 @@
     serviceConfig = {
       # Replace with the actual path to your binary
       ExecStart = ''
-        ${pkgs.nix}/bin/nix-shell /home/chafey/aibox/shell.nix --run "/home/chafey/aibox/basalt/bin/basalt serve --config /home/chafey/aibox/config/q38fn.json"
+        ${pkgs.nix}/bin/nix-shell /home/chafey/aibox/shell.nix --run \
+        "/home/chafey/aibox/basalt/bin/basalt serve \
+        --model /home/chafey/aibox/models/Qwen3.8-FN-NVFP4-DQ6_K.basalt \
+        --alias q38fn \
+        --gpu 0 \
+        --kv int8 \
+        --max-context 262144 \
+        --max-running 16 \
+        --vision dynamic \
+        --prefill-cpu-share 0.65 \
+        --spec 7 \
+        --resident-experts \
+        --vram-reserve-mib 700 \
+        --host 0.0.0.0 \
+        --port 8000 \
+        --allowed-host \"*\" \
+        "
       '';
-      #ExecStart = "/home/chafey/src/basalt/basalt/bin/basalt serve --config q38fn.json";
 
       # Run as a specific user rather than root (recommended)
       User = "chafey";
