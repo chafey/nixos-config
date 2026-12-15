@@ -12,6 +12,11 @@
     environment = {
       NIX_PATH = "nixpkgs=${pkgs.path}";
     };
+
+#        --gpu-share 1,1 \
+#  --gpu-mode peer \
+#  --ple-io ram \
+
     serviceConfig = {
       # Replace with the actual path to your binary
       ExecStart = ''
@@ -22,7 +27,7 @@
         --gpu 0 \
         --kv int8 \
         --max-context 262144 \
-        --max-running 16 \
+        --max-running 4 \
         --vision dynamic \
         --prefill-cpu-share 0.65 \
         --spec 7 \

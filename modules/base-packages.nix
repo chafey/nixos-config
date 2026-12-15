@@ -20,5 +20,7 @@
     })
     wget
     curl
+    btop
+    fastfetch
   ];
 }
