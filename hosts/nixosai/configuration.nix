@@ -15,9 +15,9 @@ in
     ../../modules/direnv.nix
     ../../modules/user-chafey.nix
     ../../modules/nvidia.nix
-    ../../modules/rtxpro6000oc.nix
+    ../../modules/5090feoc.nix
     ../../modules/openwebui.nix
-    ../../modules/basalt.nix
+    ../../modules/basalt-q38fn-2x5090.nix
     ../../modules/cloudflared.nix
     ];
 
