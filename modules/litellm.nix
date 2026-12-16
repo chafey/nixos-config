@@ -23,6 +23,7 @@ let
     ];
     general_settings = {
       master_key = "sk-local-proxy-key";
+      store_model_in_db = false;
     };
   };
 in
@@ -39,13 +40,5 @@ in
       Restart = "on-failure";
       RestartSec = "5s";
     };
-  };
-  services.caddy = {
-    enable = true;
-    virtualHosts.":8000".extraConfig = ''
-      reverse_proxy http://localhost:4000 {
-        header_up +Authorization "Bearer sk-local-proxy-key"
-      }
-    '';
   };
 }
