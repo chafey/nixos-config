@@ -7,7 +7,7 @@ let
   # /opt/basalt/current -> latest. Snapshot that published tree into the store
   # at build time so the service runs from a read-only store path; service
   # state stays under /srv/basalt and nothing is read from any home dir
-  # (ProtectHome=strict). After a basalt update: build.sh, sudo install.sh,
+  # (ProtectHome=tmpfs). After a basalt update: build.sh, sudo install.sh,
   # then nixos-rebuild switch — the rebuild is what redeploys the service.
   #
   # The snapshot lists the published components explicitly instead of
@@ -46,7 +46,7 @@ in
     home = "/srv/basalt";
   };
 
-  # Models + service state live outside /home so ProtectHome=strict works.
+  # Models + service state live outside /home so ProtectHome=tmpfs works.
   # The service may write directly under /srv/basalt; the models dir is
   # root-owned, so it is read-only to the service.
   systemd.tmpfiles.rules = [
@@ -123,7 +123,7 @@ in
       NoNewPrivileges = true;
       PrivateTmp = true;
       ProtectSystem = "strict";
-      ProtectHome = "strict";
+      ProtectHome = "tmpfs";
       ProtectKernelTunables = true;
       ProtectKernelModules = true;
       ProtectControlGroups = true;
