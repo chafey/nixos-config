@@ -35,7 +35,7 @@ in
 
     serviceConfig = {
       DynamicUser = true;
-      ExecStart = "${pkgs.litellm}/bin/litellm --config ${litellmConfig} --host 127.0.0.1 --port 4000";
+      ExecStart = "${pkgs.litellm}/bin/litellm --config ${litellmConfig} --host 127.0.0.1 --port 5000";
       Restart = "on-failure";
       RestartSec = "5s";
     };
