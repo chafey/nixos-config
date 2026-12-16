@@ -13,7 +13,7 @@
       # 5090
       profiles.Overclocked.gpus."10DE:2B85-10DE:2057-0000:01:00.0" =
       {
-        power_mizer_mode = "PreferMaximumPerformance";
+        power_mizer_mode = "Adaptive";
         power_cap = 575;
         min_core_clock = 210;
         max_core_clock = 3000;
@@ -22,7 +22,7 @@
       };
       profiles.Overclocked.gpus."10DE:2B85-10DE:2057-0000:03:00.0" =
       {
-        power_mizer_mode = "PreferMaximumPerformance";
+        power_mizer_mode = "Adaptive";
         power_cap = 575;
         min_core_clock = 210;
         max_core_clock = 3000;

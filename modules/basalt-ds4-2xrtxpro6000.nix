@@ -22,12 +22,12 @@
       ExecStart = ''
         ${pkgs.nix}/bin/nix-shell /home/chafey/aibox/shell.nix --run \
         "/home/chafey/aibox/basalt/bin/basalt serve \
-        --model /home/chafey/aibox/models/DeepSeek-V4.1-Flash-1214-01.basalt \
+        --model /home/chafey/aibox/models/DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt \
         --alias ds41 \
         --gpu 0,1 \
         --gpu-mode peer \
         --kv fp8 \
-        --max-context 262144 \
+        --max-context 1048576 \
         --vision dynamic \
         --vram-reserve-mib 1024 \
         --ram-reserve-mib 4096 \

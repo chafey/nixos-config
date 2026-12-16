@@ -15,12 +15,11 @@
         #mem_clock_offsets."0" = 0;
         power_cap = 300.0; # Must be a float within 250.0 - 325.0
       };
-      # RTX Pro 6000 MaxQ
-      #profiles.Overclocked.gpus."10DE:2BB4-10DE:204C-0000:c1:00.0" =
       # RTX Pro 6000 MaxQ Slot 1 (GPU 1)
       profiles.Overclocked.gpus."10DE:2BB4-10DE:204C-0000:f1:00.0" =
       {
-        power_mizer_mode = "PreferMaximumPerformance";
+        #power_mizer_mode = "PreferMaximumPerformance";
+        power_mizer_mode = "Adaptive";
         power_cap = 325;
         min_core_clock = 210;
         max_core_clock = 2300;
@@ -30,23 +29,14 @@
       # RTX Pro 6000 MaxQ Slot 4 (GPU 0)
       profiles.Overclocked.gpus."10DE:2BB4-10DE:204C-0000:c1:00.0" =
       {
-        power_mizer_mode = "PreferMaximumPerformance";
+        power_mizer_mode = "Adaptive";
         power_cap = 325;
         min_core_clock = 210;
         max_core_clock = 2300;
         gpu_clock_offsets."0" = 300;
         mem_clock_offsets."0" = 2700;
       };
-      # 5090
-      profiles.Overclocked.gpus."10DE:2B85-10DE:2057-0000:c1:00.0" =
-      {
-        power_mizer_mode = "PreferMaximumPerformance";
-        power_cap = 575;
-        min_core_clock = 210;
-        max_core_clock = 3000;
-        gpu_clock_offsets."0" = 350;
-        mem_clock_offsets."0" = 5500;
-      };
+
 
       current_profile = "Overclocked";
     };
