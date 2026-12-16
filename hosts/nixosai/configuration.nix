@@ -18,6 +18,7 @@ in
     ../../modules/5090feoc.nix
     ../../modules/openwebui.nix
     ../../modules/basalt-q38fn-2x5090.nix
+    ../../modules/litellm.nix
     ../../modules/cloudflared.nix
     ];
 
