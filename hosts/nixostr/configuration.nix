@@ -18,7 +18,7 @@ in
     ../../modules/rtxpro6000oc.nix
     ../../modules/openwebui.nix
     ../../modules/basalt-ds4-2xrtxpro6000.nix
-    ../../modules/litellm.nix
+    #../../modules/litellm.nix
     #../../modules/cloudflared.nix
   ];
 

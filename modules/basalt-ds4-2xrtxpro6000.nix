@@ -33,7 +33,7 @@
         --ram-reserve-mib 4096 \
         --ple-io ram \
         --host 0.0.0.0 \
-        --port 4000 \
+        --port 8000 \
         --allowed-host \"*\" \
         "
       '';

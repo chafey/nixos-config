@@ -8,16 +8,16 @@ let
         model_name = "ds41";
         litellm_params = {
           model = "openai/ds41";
-          api_base = "http://nixostr:4000/v1";
-          #api_key = "sk-local-dummy";
+          api_base = "http://nixostr:3000/v1";
+          api_key = "none";
         };
       }
       {
         model_name = "q38fn";
         litellm_params = {
           model = "openai/q38fn";
-          api_base = "http://nixosai:4001/v1";
-          #api_key = "os.environ/VLLM_API_KEY";
+          api_base = "http://nixosai:3001/v1";
+          api_key = "none";
         };
       }
     ];
@@ -35,7 +35,7 @@ in
 
     serviceConfig = {
       DynamicUser = true;
-      ExecStart = "${pkgs.litellm}/bin/litellm --config ${litellmConfig} --host 127.0.0.1 --port 5000";
+      ExecStart = "${pkgs.litellm}/bin/litellm --config ${litellmConfig} --host 0.0.0.0 --port 4000";
       Restart = "on-failure";
       RestartSec = "5s";
     };
@@ -43,7 +43,7 @@ in
   services.caddy = {
     enable = true;
     virtualHosts.":8000".extraConfig = ''
-      reverse_proxy http://localhost:5000 {
+      reverse_proxy http://localhost:4000 {
         header_up +Authorization "Bearer sk-local-proxy-key"
       }
     '';
