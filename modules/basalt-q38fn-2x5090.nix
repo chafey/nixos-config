@@ -35,7 +35,7 @@
         --resident-experts \
         --vram-reserve-mib 700 \
         --host 0.0.0.0 \
-        --port 8000 \
+        --port 4001 \
         --allowed-host \"*\" \
         "
       '';
