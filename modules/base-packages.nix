@@ -22,5 +22,6 @@
     curl
     btop
     fastfetch
+    pciutils
   ];
 }
