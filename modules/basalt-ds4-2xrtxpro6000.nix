@@ -1,7 +1,7 @@
-# modules/basalt.nix
-{ pkgs, ... }: {
+# modules/basalt-ds4-2xrtxpro6000.nix
+{ config, pkgs, ... }: {
 
-  # Systemd service for remote-managed Cloudflare Tunnel
+  # Local basalt inference server (serves the console UI on the API port)
   systemd.services.basalt = {
     enable = true;
     description = "Basalt";
@@ -19,6 +19,11 @@
 
     serviceConfig = {
       # Replace with the actual path to your binary
+      # NOTE: host allowlist — console is browsed by hostname and the peer
+      # host's litellm connects as nixostr:3000 too. If you ever browse via
+      # mDNS (nixostr.local) or by IP, add matching --allowed-host entries.
+      # Flag syntax assumed repeatable (llama.cpp-style); confirm with
+      # `basalt serve --help | grep -i allowed-host`.
       ExecStart = ''
         ${pkgs.nix}/bin/nix-shell /home/chafey/aibox/shell.nix --run \
         "/home/chafey/aibox/basalt/bin/basalt serve \
@@ -34,7 +39,9 @@
         --ple-io ram \
         --host 0.0.0.0 \
         --port 3000 \
-        --allowed-host \"*\" \
+        --allowed-host nixostr --allowed-host nixostr:3000 \
+        --allowed-host localhost --allowed-host localhost:3000 \
+        --allowed-host 127.0.0.1 --allowed-host 127.0.0.1:3000 \
         "
       '';
 
@@ -48,8 +55,31 @@
 
       # Set working directory if your app relies on relative paths
       WorkingDirectory = "/home/chafey/aibox/basalt";
+
+      # Baseline sandboxing, kept compatible with the nix-shell ExecStart.
+      # ProtectHome is deliberately omitted: the model files live under /home.
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectSystem = "strict";
+      ProtectKernelModules = true;
+      ProtectControlGroups = true;
+      LockPersonality = true;
+      RestrictSUIDSGID = true;
+      RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" "AF_NETLINK" ];
+
+      # Tighter options — enable one at a time once ExecStart no longer
+      # shells through nix-shell (nix evaluation may need them):
+      # RestrictNamespaces = true;
+      # SystemCallFilter = [ "@system-service" ];
+      # MemoryDenyWriteExecute = true;
     };
   };
+
+  # Basalt console + API: LAN only (covers console browsing and the peer
+  # host's litellm). Ports must stay in sync with --port above.
+  networking.firewall.extraCommands = ''
+    iptables -A nixos-fw -p tcp -s ${config.llm.lanCidr} --dport 3000 -j nixos-fw-accept
+  '';
 
   # enable huge pages and prevent swap thrashing
   boot.kernelParams = [

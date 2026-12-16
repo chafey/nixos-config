@@ -23,8 +23,9 @@ in
     #../../modules/cloudflared.nix
   ];
 
-  # disable firewall
-  networking.firewall.enable = false;
+  # LAN subnet allowed to reach the LLM service ports (basalt console/API,
+  # Open WebUI, Caddy). TODO: set to your actual LAN subnet before rebuilding.
+  llm.lanCidr = "192.168.0.0/24";
 
   # set hostname
   networking.hostName = "nixostr";

@@ -1,5 +1,5 @@
 # modules/openwebui.nix
-{ pkgs, ... }: {
+{ config, pkgs, ... }: {
 
   services.open-webui = {
     enable = true;
@@ -13,4 +13,9 @@
       WEB_SEARCH_ENGINE = "duckduckgo";
     };
   };
+
+  # Open WebUI binds 0.0.0.0; keep it reachable for LAN clients only.
+  networking.firewall.extraCommands = ''
+    iptables -A nixos-fw -p tcp -s ${config.llm.lanCidr} --dport 8080 -j nixos-fw-accept
+  '';
 }

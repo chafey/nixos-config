@@ -9,4 +9,9 @@
       }
     '';
   };
+
+  # Caddy fronts litellm for LAN clients (open-webui and direct API users).
+  networking.firewall.extraCommands = ''
+    iptables -A nixos-fw -p tcp -s ${config.llm.lanCidr} --dport 8000 -j nixos-fw-accept
+  '';
 }
