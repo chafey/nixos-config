@@ -5,6 +5,9 @@
     enable = true;
     port = 8080;
     host = "0.0.0.0";
+    # OPENAI_API_KEY comes from the sops-decrypted secret so Open WebUI can
+    # authenticate to litellm through Caddy; no plaintext key in the store.
+    environmentFile = "/run/secrets/llm.env";
     environment = {
       ENABLE_OLLAMA_API = "False";
       ENABLE_OPENAI_API = "True";

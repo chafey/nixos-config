@@ -78,10 +78,6 @@ in
     environment.LD_LIBRARY_PATH =
       "${lib.getLib config.hardware.nvidia.package}/lib:/run/opengl-driver/lib";
 
-#        --gpu-share 1,1 \
-#  --gpu-mode peer \
-#  --ple-io ram \
-
     serviceConfig = {
       # NOTE: host allowlist — console is browsed by hostname and the peer
       # host's litellm connects as nixosai:3001 too. If you ever browse via

@@ -9,6 +9,7 @@ in
     ../../modules/efi.nix
     ../../modules/locale.nix
     ../../modules/networking.nix
+    ../../modules/secrets.nix
     ../../modules/openssh.nix
     ../../modules/nvme.nix
     ../../modules/base-packages.nix
