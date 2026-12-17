@@ -11,6 +11,14 @@
     port = 4000;
     environmentFile = "/run/secrets/llm.env";
 
+    # prisma calls Path.home() at import time. The native service runs as a
+    # DynamicUser whose passwd home is "/" (not exported as $HOME), so Python
+    # 3.13+ raises RuntimeError when resolving ~. Point HOME at the service's
+    # writable StateDirectory instead.
+    environment = {
+      HOME = toString config.services.litellm.stateDir;
+    };
+
     settings = {
       model_list = [
         {
