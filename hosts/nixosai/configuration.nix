@@ -13,6 +13,7 @@ in
     ../../modules/openssh.nix
     ../../modules/nvme.nix
     ../../modules/base-packages.nix
+    ../../modules/vim.nix
     ../../modules/direnv.nix
     ../../modules/user-chafey.nix
     ../../modules/nvidia.nix

@@ -13,6 +13,7 @@
   imports =
     [ # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    ../../modules/vim.nix
   ];
 
   # enable huge pages and prevent swap thrashing
@@ -130,20 +131,6 @@
   # You can use https://search.nixos.org/ to find more packages (and options).
 
   environment.systemPackages = with pkgs; [
-    ((vim-full.override { }).customize {
-      name = "vim";
-      vimrcConfig.customRC = ''
-        syntax on
-        filetype plugin indent on
-
-        set expandtab
-        set tabstop=2
-        set shiftwidth=2
-        set softtabstop=2
-        set smarttab
-        set autoindent
-      '';
-    })
     git
     wget
     curl

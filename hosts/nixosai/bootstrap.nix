@@ -13,6 +13,7 @@
   imports =
     [ # Include the results of the hardware scan.
     ./hardware-configuration.nix
+    ../../modules/vim.nix
   ];
 
   # enable huge pages and prevent swap thrashing
