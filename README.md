@@ -132,7 +132,9 @@ sudo systemctl restart cloudflare-llm-tunnel
 
 Caddy forwards client Authorization headers unchanged, so LAN API clients,
 Open WebUI (through `OPENAI_API_KEY`), and tunnel clients must present a valid
-`Authorization: Bearer <LITELLM_MASTER_KEY>`.
+`Authorization: Bearer <LITELLM_MASTER_KEY>`. Open WebUI runs with
+`ENABLE_PERSISTENT_CONFIG=False` so its `webui.db` config table cannot override
+the sops-provided `OPENAI_API_KEY`/`OPENAI_API_BASE_URL` after key rotation.
 
 ## TODO
 
