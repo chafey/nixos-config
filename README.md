@@ -138,7 +138,4 @@ the sops-provided `OPENAI_API_KEY`/`OPENAI_API_BASE_URL` after key rotation.
 
 ## TODO
 
-- Basalt sandbox leftovers: `SystemCallFilter` / `MemoryDenyWriteExecute` /
-  `RestrictRealtime` still commented in `modules/basalt-*.nix` — enable one per
-  rebuild, watch `journalctl -u basalt`.
 - Review/update vim settings.

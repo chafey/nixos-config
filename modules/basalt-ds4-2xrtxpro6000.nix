@@ -131,9 +131,9 @@ in
 
       # Tighter options — enable one at a time; each has a plausible runtime
       # conflict. Watch `journalctl -u basalt` for EPERM between attempts.
-      # RestrictRealtime = true;  # breaks if basalt sets RT scheduling for CPU prefill
-      # SystemCallFilter = [ "@system-service" "@io-ctl" ];  # verify GPU ioctl access
-      # MemoryDenyWriteExecute = true;  # breaks if basalt JITs
+      RestrictRealtime = true;  # breaks if basalt sets RT scheduling for CPU prefill
+      SystemCallFilter = [ "@system-service" "@io-ctl" ];  # verify GPU ioctl access
+      MemoryDenyWriteExecute = true;  # breaks if basalt JITs
     };
 
     unitConfig = {
