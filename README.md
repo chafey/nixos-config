@@ -85,50 +85,128 @@ rebuild, or `nixos-rebuild --rollback`.
 
 ## Secrets (sops + age)
 
-Secrets are no longer stored in this repo or in Nix store paths. Each host
-holds a root-only age key at `/var/lib/secrets/age.key` and a `sops`-encrypted
-dotenv file at `/var/lib/secrets/secrets.env.enc`. No decrypted copy is kept
-under `/var/lib`; at boot, `sops-llm-secrets.service` decrypts that file into
+Plaintext secrets and age private keys never go into this repo or the Nix
+store. Sops-encrypted dotenv files *are* checked into git. The rules:
+
+- **One unique age key per host.** Generate it on that host and keep it
+  root-only at `/var/lib/secrets/age.key`. Never copy one host's key to another
+  host. Back each key up to encrypted, off-host storage as described below;
+  losing it makes files encrypted to it unrecoverable.
+- **Encrypt only for the hosts that need the secret.** Scope each encrypted
+  file's age recipients to the hosts that consume it. A host-only secret such
+  as `CLOUDFLARED_TOKEN` is encrypted to that host's public key only. A
+  genuinely shared secret can use multiple age recipients or per-host files;
+  never use one shared private key for multiple hosts.
+- **Commit only encrypted files.** Keep plaintext outside the repo and delete
+  it after encrypting.
+
+The current `modules/secrets.nix` decrypts one file per host at
+`/var/lib/secrets/secrets.env.enc`, so check in one encrypted file per host:
+
+| Host | Checked-in file | Recipients | Plaintext keys |
+|---|---|---|---|
+| nixosai | `hosts/nixosai/secrets.env.enc` | nixosai public key only | `LITELLM_MASTER_KEY`, `CLOUDFLARED_TOKEN` |
+| nixostr | `hosts/nixostr/secrets.env.enc` | nixostr public key only | `LITELLM_MASTER_KEY` |
+
+Because the shared `LITELLM_MASTER_KEY` is needed on both hosts, it appears in
+both host files encrypted to each host's own key; rotate both files when it
+changes. If the module is later split into per-scope files, the shared secret
+can instead live in one file encrypted to both host public keys, while
+`CLOUDFLARED_TOKEN` remains in a nixosai-only file.
+
+No decrypted copy is kept under `/var/lib`. At boot,
+`sops-llm-secrets.service` decrypts `/var/lib/secrets/secrets.env.enc` into
 root-only `/run/secrets/llm.env` (`LITELLM_MASTER_KEY` and `OPENAI_API_KEY`)
-and, when
-`CLOUDFLARED_TOKEN` is present, `/run/secrets/cloudflared_token` for the
-cloudflared service on nixosai.
+and, when `CLOUDFLARED_TOKEN` is present, `/run/secrets/cloudflared_token` for
+the cloudflared service on nixosai.
 
-The plaintext input (used only on the trusted workstation to produce the
-encrypted file) must contain at least:
+### Provisioning a host key
 
-```dotenv
-LITELLM_MASTER_KEY=sk-...
-CLOUDFLARED_TOKEN=...   # nixosai only
-```
-
-Create the age key on the host and encrypt the secrets on a trusted
-workstation; remove the plaintext copy afterwards:
+Run this only on the host being provisioned. Record the printed public key
+(`age1...`) for that host's encryption rules:
 
 ```bash
-# on each host
 sudo install -d -m 0700 /var/lib/secrets
-nix-shell -p age --run 'age-keygen -o /tmp/age.key'   # record the printed public key (age1...)
+nix-shell -p age --run 'age-keygen -o /tmp/age.key'
 sudo install -m 600 /tmp/age.key /var/lib/secrets/age.key
 rm /tmp/age.key
-
-# on a trusted workstation, with secrets.env containing the lines above
-nix-shell -p sops --run 'sops --encrypt --age <age1-pubkey> secrets.env > secrets.env.enc'
-scp secrets.env.enc <host>:/tmp/
-ssh <host> "sudo install -m 600 /tmp/secrets.env.enc /var/lib/secrets/secrets.env.enc && rm /tmp/secrets.env.enc"
-rm secrets.env
 ```
 
-Generate a new, strong `LITELLM_MASTER_KEY`; the former hardcoded value is in
-git history and must not be reused. After changing secrets or keys, restart
-the services that consume them:
+Print the public key for an existing setup when needed:
 
 ```bash
+sudo nix-shell -p age --run 'age-keygen -y /var/lib/secrets/age.key'
+```
+
+### Backing up host keys
+
+A host key protects only that host's encrypted files, but losing it makes them
+unrecoverable and exposing it compromises them. Treat its backups as
+high-value secret material, separate from the server:
+
+- **Encrypt the backup before it leaves the host.** Copy
+  `/var/lib/secrets/age.key` only into client-side-encrypted storage, for
+  example an `age -p` passphrase-encrypted archive or a password-manager
+  attachment protected by a strong account password and 2FA. Never leave a
+  plaintext key on USB media, in a cloud drive, in shell history, or in a
+  password-manager note. Do not encrypt the backup using a key that exists only
+  on the host being backed up.
+- **Keep separate, off-host copies.** Maintain at least two encrypted backups
+  in different locations, such as an encrypted removable medium in an offline
+  safe plus an encrypted copy in a password manager or another secure location.
+  A backup stored only on the host does not survive disk loss or compromise.
+- **Keep recovery credentials separate.** Store the backup passphrase or
+  recovery key separately from the encrypted backup and from the hosts, and use
+  distinct credentials per host so one exposed backup does not unlock both.
+  Label each archive with the host name and public key, not the private key.
+- **Track public keys, not private keys, in the repo.** Record each host's
+  `age1...` public key in `.sops.yaml`; public keys are safe to commit.
+- **Test restores periodically.** On a trusted workstation, decrypt a backup
+  copy to a temporary file, verify `age-keygen -y` prints the expected host
+  public key, then securely delete the temporary file. Never overwrite the live
+  key on the host during a restore test.
+- **Replace keys after compromise or retirement.** Generate a fresh key on the
+  host, re-encrypt its files to the new public key, rotate the underlying
+  secrets (`LITELLM_MASTER_KEY`, and `CLOUDFLARED_TOKEN` on nixosai), then
+  destroy the old backup copies.
+
+Optionally record per-host public keys and path-based recipient rules in a
+checked-in `.sops.yaml` (public keys are not secret) so sops selects the right
+recipients automatically.
+
+### Creating or rotating encrypted files
+
+On a trusted workstation, keep plaintext outside the repo, encrypt each file
+to its host's public key, then delete the plaintext:
+
+```bash
+# /tmp/secrets.nixosai.env contains LITELLM_MASTER_KEY and CLOUDFLARED_TOKEN
+nix-shell -p sops --run 'sops encrypt --input-type dotenv --output-type dotenv --age <nixosai-age1-pubkey> /tmp/secrets.nixosai.env' \
+  > hosts/nixosai/secrets.env.enc
+
+# /tmp/secrets.nixostr.env contains LITELLM_MASTER_KEY only
+nix-shell -p sops --run 'sops encrypt --input-type dotenv --output-type dotenv --age <nixostr-age1-pubkey> /tmp/secrets.nixostr.env' \
+  > hosts/nixostr/secrets.env.enc
+
+rm /tmp/secrets.nixosai.env /tmp/secrets.nixostr.env
+```
+
+Commit the encrypted files, pull them on each host, install that host's file at
+the root-only runtime path, and restart the consumers:
+
+```bash
+# on each host, from the repo checkout
+sudo install -m 600 ~/src/nixos-config/hosts/<host>/secrets.env.enc /var/lib/secrets/secrets.env.enc
 sudo systemctl restart sops-llm-secrets
 sudo systemctl restart litellm open-webui
 # nixosai:
 sudo systemctl restart cloudflare-llm-tunnel
 ```
+
+Generate a new, strong `LITELLM_MASTER_KEY`; the former hardcoded value is in
+git history and must not be reused. When replacing or removing a host key,
+also rotate the underlying plaintext secrets: re-encrypting a file to new
+recipients does not invalidate old ciphertext that remains in git history.
 
 Caddy forwards client Authorization headers unchanged, so LAN API clients,
 Open WebUI (through `OPENAI_API_KEY`), and tunnel clients must present a valid
